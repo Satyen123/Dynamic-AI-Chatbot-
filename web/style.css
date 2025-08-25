@@ -1,0 +1,27 @@
+/* Smooth animations */
+.animate-slide {
+    animation: slideUp 0.3s ease-in-out;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Chat container scrollbar */
+#chat-container::-webkit-scrollbar {
+    width: 6px;
+}
+#chat-container::-webkit-scrollbar-thumb {
+    background: #6366f1;
+    border-radius: 10px;
+}
+#chat-container::-webkit-scrollbar-track {
+    background: transparent;
+}

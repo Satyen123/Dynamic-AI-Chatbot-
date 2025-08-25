@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic AI Chatbot</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    /* Smooth Scroll */
+    html { scroll-behavior: smooth; }
+
+    /* Chat Container */
+    #chat-container {
+      max-height: 70vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #22c55e #1f2937;
+    }
+
+    /* User Message Bubble */
+    .user-msg {
+      background-color: #22c55e;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin: 6px 0;
+      max-width: 70%;
+      align-self: flex-end;
+      box-shadow: 0 4px 10px rgba(34, 197, 94, 0.4);
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    /* Bot Message Bubble */
+    .bot-msg {
+      background-color: #374151;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin: 6px 0;
+      max-width: 70%;
+      align-self: flex-start;
+      box-shadow: 0 4px 10px rgba(55, 65, 81, 0.4);
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    /* Neon Background Animation */
+    @keyframes neonBg {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Fade-in Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Theme Switch Buttons */
+    #theme-buttons {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    #theme-buttons button {
+      background-color: #374151;
+      color: white;
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease-in-out;
+    }
+
+    #theme-buttons button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.5);
+    }
+  </style>
+</head>
+
+<body class="bg-gray-900 text-white flex justify-center items-center min-h-screen relative">
+
+  <!-- Theme Switch Buttons -->
+  <div id="theme-buttons">
+    <button id="light-mode" title="Light Mode">☀️</button>
+    <button id="dark-mode" title="Dark Mode">🌙</button>
+    <button id="neon-mode" title="Neon Mode">🌈</button>
+  </div>
+
+  <div class="w-full max-w-2xl bg-gray-800 rounded-2xl shadow-xl p-6 relative">
+    <h1 class="text-2xl font-bold text-center text-white mb-4">🤖 Dynamic AI Chatbot</h1>
+
+    <!-- Chat Container -->
+    <div id="chat-container" class="flex flex-col gap-2 mb-4 p-4 rounded-lg bg-gray-700"></div>
+
+    <!-- Input Toolbar -->
+    <div class="flex items-center gap-2 mt-2">
+      <input id="user-input" type="text" placeholder="Type your message..." class="flex-1 p-3 rounded-lg border border-gray-500 focus:outline-none focus:ring focus:ring-green-500 bg-gray-900 text-white" />
+
+      <!-- Voice Input -->
+      <button id="voice-btn" class="p-3 rounded-lg bg-gray-600 hover:bg-gray-500">🎤</button>
+
+      <!-- Upload File -->
+      <input type="file" id="file-upload" hidden />
+      <button id="file-btn" class="p-3 rounded-lg bg-gray-600 hover:bg-gray-500">📎</button>
+
+      <!-- Screenshot -->
+      <button id="screenshot-btn" class="p-3 rounded-lg bg-gray-600 hover:bg-gray-500">📸</button>
+
+      <!-- Send -->
+      <button id="send-btn" class="p-3 rounded-lg bg-green-600 hover:bg-green-500">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const chatContainer = document.getElementById("chat-container");
+    const userInput = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const voiceBtn = document.getElementById("voice-btn");
+    const fileBtn = document.getElementById("file-btn");
+    const fileUpload = document.getElementById("file-upload");
+    const screenshotBtn = document.getElementById("screenshot-btn");
+
+    // === Send Message ===
+    async function sendMessage() {
+      const message = userInput.value.trim();
+      if (!message) return;
+
+      // Add user message
+      const userDiv = document.createElement("div");
+      userDiv.classList.add("user-msg");
+      userDiv.textContent = "You: " + message;
+      chatContainer.appendChild(userDiv);
+      userInput.value = "";
+
+      let data = {};
+      try {
+        const res = await fetch("http://127.0.0.1:8000/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+
+        if (!res.ok) throw new Error(`HTTP Error! Status: ${res.status}`);
+        data = await res.json();
+      } catch (error) {
+        console.error("Fetch Error:", error);
+        data.response = "⚠️ Cannot connect to the server.";
+      }
+
+      // Add bot reply
+      const botDiv = document.createElement("div");
+      botDiv.classList.add("bot-msg");
+      botDiv.innerHTML = "<b>Dynamic AI:</b> " + (data.response || data.reply || "⚠️ Sorry, I couldn't understand.");
+      chatContainer.appendChild(botDiv);
+
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    userInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMessage(); });
+
+    // === Voice Input ===
+    voiceBtn.addEventListener("click", () => {
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = "en-US";
+      recognition.start();
+      recognition.onresult = (event) => { userInput.value = event.results[0][0].transcript; };
+    });
+
+    // === File Upload ===
+    fileBtn.addEventListener("click", () => fileUpload.click());
+    fileUpload.addEventListener("change", () => {
+      const file = fileUpload.files[0];
+      if (file) alert(`📎 Attached: ${file.name}`);
+    });
+
+    // === Screenshot ===
+    screenshotBtn.addEventListener("click", async () => {
+      const canvas = await html2canvas(document.body);
+      const link = document.createElement("a");
+      link.download = "screenshot.png";
+      link.href = canvas.toDataURL();
+      link.click();
+    });
+
+    // === Theme Switching ===
+    const lightBtn = document.getElementById("light-mode");
+    const darkBtn = document.getElementById("dark-mode");
+    const neonBtn = document.getElementById("neon-mode");
+
+    function resetNeon() {
+      document.body.style.backgroundImage = "";
+      document.body.style.backgroundSize = "";
+      document.body.style.animation = "";
+    }
+
+    lightBtn.addEventListener("click", () => {
+      resetNeon();
+      document.body.classList.remove("bg-gray-900", "text-white");
+      document.body.classList.add("bg-white", "text-black");
+    });
+
+    darkBtn.addEventListener("click", () => {
+      resetNeon();
+      document.body.classList.remove("bg-white", "text-black");
+      document.body.classList.add("bg-gray-900", "text-white");
+    });
+
+    neonBtn.addEventListener("click", () => {
+      document.body.classList.remove("bg-gray-900", "bg-white", "text-black", "text-white");
+      document.body.style.backgroundImage = "linear-gradient(135deg, #ff00ff, #00ffff, #ffcc00)";
+      document.body.style.backgroundSize = "400% 400%";
+      document.body.style.animation = "neonBg 8s ease infinite";
+      document.body.style.color = "white";
+    });
+  </script>
+
+  <!-- For Screenshot -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</body>
+</html>

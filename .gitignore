@@ -1,0 +1,96 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment
+.env
+venv/
+
+# Logs & Cache
+*.log
+*.csv
+
+# IDE Files
+.vscode/
+.idea/
+*.iml
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Node Modules
+node_modules/
+
+# Windows Folders to Ignore
+AppData/
+Documents/
+Downloads/
+Music/
+Pictures/
+Videos/
+OneDrive/
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment
+.env
+venv/
+
+# Logs & Cache
+*.log
+*.csv
+
+# IDE Files
+.vscode/
+.idea/
+*.iml
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Node Modules
+node_modules/
+
+# Windows Folders to Ignore
+AppData/
+Documents/
+Downloads/
+Music/
+Pictures/
+Videos/
+OneDrive/
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment
+.env
+venv/
+
+# Logs & Cache
+*.log
+*.csv
+
+# IDE Files
+.vscode/
+.idea/
+*.iml
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Node Modules
+node_modules/
+
+# Windows Folders to Ignore
+AppData/
+Documents/
+Downloads/
+Music/
+Pictures/
+Videos/
+OneDrive/
